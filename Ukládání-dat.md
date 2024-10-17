@@ -5,8 +5,8 @@ V Androidu existuje několik možností ukládání dat, které lze využít v z
 **SharedPreferences**
 
 *  Ukládání jednoduchých klíč-hodnota párů, obvykle pro nastavení aplikace nebo uživatelské preference.
-*     Data jsou uložena ve formátu XML a dostupná v rámci celé aplikace.
-*     Hodí se pro malé množství dat, jako jsou nastavení uživatele, stavy přepínačů apod.
+*  Data jsou uložena ve formátu XML a dostupná v rámci celé aplikace.
+*  Hodí se pro malé množství dat, jako jsou nastavení uživatele, stavy přepínačů apod.
 
 Internal Storage
 

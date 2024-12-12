@@ -80,4 +80,4 @@ Kompletní kód layoutu:
 
 
 Poznámka: Barvy tlačítek mohou být libovolné, pokud však chcete využít mých barev, je nutné přidat do "res -> values -> colors.xml" tyto 2 řádky:
-<color name="green">#8BC34A</color> <color name="red">#F44336</color>
+`<color name="green">#8BC34A</color> <color name="red">#F44336</color>`

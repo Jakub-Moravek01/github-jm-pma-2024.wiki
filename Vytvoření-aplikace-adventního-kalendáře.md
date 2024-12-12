@@ -8,7 +8,7 @@ V layoutu si připravíme textové pole, do kterého vložíme název naší apl
 
 Kompletní kód layoutu:
 
-`<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -78,8 +78,8 @@ Kompletní kód layoutu:
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-`
+
 
 Poznámka: Barvy tlačítek mohou být libovolné, pokud však chcete využít mých barev, je nutné přidat do "res -> values -> colors.xml" tyto 2 řádky:
-`<color name="green">#8BC34A</color>
-  <color name="red">#F44336</color> `
+<color name="green">#8BC34A</color>
+ <color name="red">#F44336</color>

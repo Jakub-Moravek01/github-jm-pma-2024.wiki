@@ -16,7 +16,6 @@ Kompletní kód layoutu:
     android:layout_height="match_parent"
     android:padding="16dp"
     android:background="@color/white">
-
     <!-- Název aplikace v levém horním rohu -->
     <TextView
         android:id="@+id/tvAppTitle"
@@ -76,10 +75,8 @@ Kompletní kód layoutu:
             android:textColor="@color/white"/>
 
     </LinearLayout>
-
 </androidx.constraintlayout.widget.ConstraintLayout>
 
 
 Poznámka: Barvy tlačítek mohou být libovolné, pokud však chcete využít mých barev, je nutné přidat do "res -> values -> colors.xml" tyto 2 řádky:
-<color name="green">#8BC34A</color>
- <color name="red">#F44336</color>
+<color name="green">#8BC34A</color> <color name="red">#F44336</color>

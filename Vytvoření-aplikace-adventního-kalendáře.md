@@ -8,75 +8,76 @@ V layoutu si připravíme textové pole, do kterého vložíme název naší apl
 
 Kompletní kód layoutu:
 
-`<?xml version="1.0" encoding="utf-8"?>`
-`<androidx.constraintlayout.widget.ConstraintLayout`
-    `xmlns:android="http://schemas.android.com/apk/res/android"`
-    `xmlns:app="http://schemas.android.com/apk/res-auto"`
-    `android:layout_width="match_parent"`
-    `android:layout_height="match_parent"`
-    `android:padding="16dp"`
-    `android:background="@color/white">`
-    `<!-- Název aplikace v levém horním rohu -->`
-    `<TextView`
-        `android:id="@+id/tvAppTitle"`
-        `android:layout_width="wrap_content"`
-        `android:layout_height="wrap_content"`
-        `android:text="Adventní kalendář"`
-        `android:textSize="24sp"`
-        `android:textStyle="bold"`
-        `android:textColor="@color/black"`
-        `app:layout_constraintTop_toTopOf="parent"`
-        `app:layout_constraintStart_toStartOf="parent"`
-        `android:layout_marginTop="16dp"`
-        `android:layout_marginStart="16dp"/>`
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"
+    android:background="@color/white">
 
-    `<!-- Výpis dnešního data v levém dolním rohu -->`
-    `<TextView`
-        `android:id="@+id/tvCurrentDate"`
-        `android:layout_width="wrap_content"`
-        `android:layout_height="wrap_content"`
-        `android:text=""`
-        `android:textSize="18sp"`
-        `android:textColor="@color/black"`
-        `app:layout_constraintBottom_toBottomOf="parent"`
-        `app:layout_constraintStart_toStartOf="parent"`
-        `android:layout_marginBottom="16dp"`
-        `android:layout_marginStart="16dp"/>`
+    <!-- Název aplikace v levém horním rohu -->
+    <TextView
+        android:id="@+id/tvAppTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Adventní kalendář"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="@color/black"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="16dp"
+        android:layout_marginStart="16dp"/>
 
-    `<!-- Layout pro tlačítka vedle sebe -->`
-    `<LinearLayout`
-        `android:layout_width="wrap_content"`
-        `android:layout_height="wrap_content"`
-        `android:orientation="horizontal"`
-        `app:layout_constraintTop_toTopOf="parent"`
-        `app:layout_constraintBottom_toBottomOf="parent"`
-        `app:layout_constraintStart_toStartOf="parent"`
-        `app:layout_constraintEnd_toEndOf="parent">`
+    <!-- Výpis dnešního data v levém dolním rohu -->
+    <TextView
+        android:id="@+id/tvCurrentDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textSize="18sp"
+        android:textColor="@color/black"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginBottom="16dp"
+        android:layout_marginStart="16dp"/>
 
-        `<!-- Otevření kalendáře -->`
-        `<Button`
-            `android:id="@+id/btnOpenCalendar"`
-            `android:layout_width="wrap_content"`
-            `android:layout_height="wrap_content"`
-            `android:text="Otevřít kalendář"`
-            `android:textSize="16sp"`
-            `android:layout_marginEnd="8dp"`
-            `android:backgroundTint="@color/green"`
-            `android:textColor="@color/white"/>`
+    <!-- Layout pro tlačítka vedle sebe -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
-        `<!-- Zavření aplikace -->`
-        `<Button`
-            `android:id="@+id/btnExitApp"`
-            `android:layout_width="wrap_content"`
-            `android:layout_height="wrap_content"`
-            `android:text="Zavřít aplikaci"`
-            `android:textSize="16sp"`
-            `android:backgroundTint="@color/red"`
-            `android:textColor="@color/white"/>`
+        <!-- Otevření kalendáře -->
+        <Button
+            android:id="@+id/btnOpenCalendar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Otevřít kalendář"
+            android:textSize="16sp"
+            android:layout_marginEnd="8dp"
+            android:backgroundTint="@color/green"
+            android:textColor="@color/white"/>
 
-    `</LinearLayout>`
-`</androidx.constraintlayout.widget.ConstraintLayout>`
+        <!-- Zavření aplikace -->
+        <Button
+            android:id="@+id/btnExitApp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Zavřít aplikaci"
+            android:textSize="16sp"
+            android:backgroundTint="@color/red"
+            android:textColor="@color/white"/>
+
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
 
 
 Poznámka: Barvy tlačítek mohou být libovolné, pokud však chcete využít mých barev, je nutné přidat do "res -> values -> colors.xml" tyto 2 řádky:
-`<color name="green">#8BC34A</color> <color name="red">#F44336</color>`
+<color name="green">#8BC34A</color> <color name="red">#F44336</color>

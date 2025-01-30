@@ -1,0 +1,1 @@
+Zde je zpracovaný postup, jak byla má aplikace zpracována.

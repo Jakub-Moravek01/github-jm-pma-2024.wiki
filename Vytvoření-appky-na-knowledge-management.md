@@ -1,6 +1,5 @@
 # Založení základního layoutu
-
-Prvním prvkem na obrazovce je textová zpráva uvítání:
+* Prvním prvkem na obrazovce je textová zpráva uvítání:
 
 `<TextView
     android:id="@+id/tvWelcome"
@@ -21,7 +20,7 @@ android:layout_marginTop="50dp": Přidání odsazení od horního okraje obrazov
 app:layout_constraintTop_toTopOf="parent": Umístění textu na horní okraj layoutu.
 
 **Přidání textových polí pro uživatelské jméno a heslo**
-Dalšími prvky jsou dvě textová pole (EditText) pro uživatelské jméno a heslo.
+* Dalšími prvky jsou dvě textová pole (EditText) pro uživatelské jméno a heslo.
 
 `<EditText
     android:id="@+id/etUsername"
@@ -41,7 +40,7 @@ android:hint="Uživatelské jméno": Text, který se zobrazí, když pole není 
 Podobně je přidáno Heslo pole, které obsahuje atribut android:inputType="textPassword" pro skrytí zadaného textu.
 
 **Přidání tlačítek pro přihlášení a registraci**
-Dvě tlačítka pro registraci a přihlášení jsou umístěná pod textovými poli.
+* Dvě tlačítka pro registraci a přihlášení jsou umístěná pod textovými poli.
 
 `<Button
     android:id="@+id/btnRegister"

@@ -136,3 +136,21 @@ Tlačítka mají podobné vlastnosti, ale jsou zarovnána vedle sebe.
         android:layout_marginTop="24dp"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>`
+
+# Založení MainActivity
+V této části vytváříme hlavní aktivitu, která se stará o zobrazení našeho layoutu. Využíváme View Binding, což je bezpečný způsob práce s UI prvky, který eliminuje chyby typu NullPointerException.
+
+`class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // Inicializace View Binding
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+    }
+}`
+private lateinit var binding: ActivityMainBinding: Deklarace objektu pro View Binding.
+binding = ActivityMainBinding.inflate(layoutInflater): Inicializace View Bindingu a připojení layoutu k aktivitě.
+setContentView(binding.root): Nastavení kořenového prvku layoutu jako obsah aktivity.

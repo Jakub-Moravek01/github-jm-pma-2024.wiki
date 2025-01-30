@@ -154,3 +154,171 @@ V této části vytváříme hlavní aktivitu, která se stará o zobrazení na�
 private lateinit var binding: ActivityMainBinding: Deklarace objektu pro View Binding.
 binding = ActivityMainBinding.inflate(layoutInflater): Inicializace View Bindingu a připojení layoutu k aktivitě.
 setContentView(binding.root): Nastavení kořenového prvku layoutu jako obsah aktivity.
+
+# Vytvoření layoutu pro registraci uživatelů
+Nyní vytvoříme XML layout pro RegisterActivity, kde budou obsaženy všechny potřebné elementy, jako EditText pro jméno, příjmení, email, uživatelské jméno, heslo, potvrzení hesla, Spinner pro výběr oblasti a tlačítko pro registraci.
+
+`<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".RegisterActivity">
+
+    <EditText
+        android:id="@+id/etFirstName"
+        android:layout_width="288dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="72dp"
+        android:hint="Jméno"
+        android:padding="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.495"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent="0.7" />
+
+    <EditText
+        android:id="@+id/etLastName"
+        android:layout_width="288dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="128dp"
+        android:hint="Příjmení"
+        android:padding="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/etFirstName"
+        app:layout_constraintWidth_percent="0.7" />
+
+    <EditText
+        android:id="@+id/etUsername"
+        android:layout_width="288dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="Uživatelské jméno"
+        android:padding="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.504"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/etLastName"
+        app:layout_constraintWidth_percent="0.7" />
+
+    <EditText
+        android:id="@+id/etPassword"
+        android:layout_width="288dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="64dp"
+        android:hint="Zadejte heslo"
+        android:inputType="textPassword"
+        android:padding="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.504"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/etUsername"
+        app:layout_constraintWidth_percent="0.7" />
+
+    <EditText
+        android:id="@+id/etConfirmPassword"
+        android:layout_width="288dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="Potvrdit heslo"
+        android:inputType="textPassword"
+        android:padding="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.504"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/etPassword"
+        app:layout_constraintWidth_percent="0.7" />
+
+    <EditText
+        android:id="@+id/etEmail"
+        android:layout_width="288dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="Email"
+        android:inputType="textEmailAddress"
+        android:padding="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.495"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/etConfirmPassword"
+        app:layout_constraintWidth_percent="0.7" />
+
+    <Spinner
+        android:id="@+id/spinnerArea"
+        android:layout_width="288dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.504"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/etEmail"
+        app:layout_constraintWidth_percent="0.7" />
+
+    <Button
+        android:id="@+id/btnRegister"
+        android:layout_width="288dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:padding="12dp"
+        android:text="Registrovat"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/spinnerArea"
+        app:layout_constraintWidth_percent="0.7" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>`
+
+# Aktivita RegisterActivity
+Vytvoříme novou Activity, kde budeme používat ViewBinding k přístupu k jednotlivým widgetům. S ViewBinding již nemusíme používat findViewById(), což znamená čistší a přehlednější kód.
+
+`package com.example.knowledgemanagement
+
+import android.os.Bundle
+import android.widget.ArrayAdapter
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.example.knowledgemanagement.databinding.ActivityRegisterBinding
+
+class RegisterActivity : AppCompatActivity() {
+
+    // Vytvoření objektu pro ViewBinding
+    private lateinit var binding: ActivityRegisterBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // Inicializace ViewBinding
+        binding = ActivityRegisterBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        // Nastavení Spinneru s možnostmi A, B, C
+        val areas = arrayOf("A", "B", "C")
+        val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, areas)
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        binding.spinnerArea.adapter = spinnerAdapter
+
+        // Tlačítko pro registraci
+        binding.btnRegister.setOnClickListener {
+            val password = binding.etPassword.text.toString()
+            val confirmPassword = binding.etConfirmPassword.text.toString()
+
+            // Kontrola, zda se hesla shodují
+            if (password != confirmPassword) {
+                Toast.makeText(this, "Hesla se neshodují", Toast.LENGTH_SHORT).show()
+            } else {
+                // Pokračování s logikou registrace
+                val firstName = binding.etFirstName.text.toString()
+                val lastName = binding.etLastName.text.toString()
+                val username = binding.etUsername.text.toString()
+                val email = binding.etEmail.text.toString()
+                val area = binding.spinnerArea.selectedItem.toString()
+
+                // Zobrazíme potvrzení o registraci
+                Toast.makeText(this, "Registrace probíhá pro $firstName $lastName v oblasti $area", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+}`

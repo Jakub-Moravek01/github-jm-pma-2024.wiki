@@ -335,3 +335,169 @@ class RegisterActivity : AppCompatActivity() {
     }
 }
 `
+
+# Založení databáze
+* Ze všeho nejdříve je potřeba udělat jeden z velmi důležitých kroků, a to připravit si gradle soubory pro následné plné zprovoznění databáze. 
+* Do build.gradle.kts na úrovni projektu je nutné do plugins přidat následující kód:
+
+`id("com.google.devtools.ksp") version "1.9.24-1.0.20 apply false`
+Poznámka: první 3 čísla ve verzi kopírují verzi vašeho kotlinu, čísla následující musí reflektovat správnou verzi KSP pro kotlin
+
+* dále do build.gradle.kts na úrovni aplikace musíme přidat následující kód:
+`plugins {
+id("com.google.devtools.ksp")
+}`
+`dependencies {
+val room_version = "2.6.1"
+
+implementation("androidx.room:room-runtime:$room_version")
+implementation("androidx.room:room-ktx:$room_version")
+
+ksp("androidx.room:room-compiler:$room_version")
+}`
+
+* jako poslední je ještě nutné změnit řádek `compileSdk = 35`
+
+## Vytvoření User entity
+* User bude tvořit tabulku v Room databázi. Každý objekt této třídy bude reprezentovat jeden řádek v databázi.
+
+Vytvoříme novou třídu User, která bude anotována jako @Entity.
+`package com.example.knowledgemanagement2
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "users")
+data class User(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val firstName: String,
+    val lastName: String,
+    val username: String,
+    val password: String,
+    val email: String
+)
+`
+Tato třída definuje, že tabulka se bude jmenovat users. Sloupce v tabulce budou odpovídat vlastnostem třídy User. @PrimaryKey označuje primární klíč, který bude automaticky generován při přidávání nového uživatele.
+
+## Vytvoření UserDao rozhraní
+* UserDao je rozhraní, které bude obsahovat metody pro práci s databází (např. vložení uživatele, načtení uživatele).
+
+`package com.example.knowledgemanagement2
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+
+@Dao
+interface UserDao {
+
+    // Vložení nového uživatele
+    @Insert
+    suspend fun insertUser(user: User)
+
+    // Načtení uživatele podle uživatelského jména
+    @Query("SELECT * FROM users WHERE username = :username LIMIT 1")
+    suspend fun getUserByUsername(username: String): User?
+}
+`
+V tomto rozhraní máme dvě metody:
+* insertUser - vkládá nového uživatele do databáze.
+* getUserByUsername - načítá uživatele podle uživatelského jména (pomocí SQL dotazu).
+
+## Vytvoření AppDatabase třídy
+* Třída AppDatabase slouží jako hlavní databázová třída, která spravuje připojení k databázi a poskytuje instanci UserDao.
+
+`package com.example.knowledgemanagement2
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+
+@Database(entities = [User::class], version = 1)
+abstract class AppDatabase : RoomDatabase() {
+
+    // Definujeme metodu pro přístup k UserDao
+    abstract fun userDao(): UserDao
+
+    // Singleton pro zajištění jediné instance databáze
+    companion object {
+        @Volatile
+        private var INSTANCE: AppDatabase? = null
+
+        fun getDatabase(context: Context): AppDatabase {
+            return INSTANCE ?: synchronized(this) {
+                val instance = Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    "app_database"
+                ).build()
+                INSTANCE = instance
+                instance
+            }
+        }
+    }
+}
+`
+Třída AppDatabase je anotována @Database, kde definujeme seznam entit (User v našem případě) a verzi databáze. Můžeme také definovat metody pro přístup k jednotlivým DAOs (v tomto případě userDao()).
+
+Singleton pattern je použit pro zajištění, že máme vždy pouze jednu instanci databáze během běhu aplikace.
+
+## Využití databáze v RegisterActivity
+* Nyní, když máme nastavenou databázi, můžeme použít metody z UserDao pro práci s databází. Například v RegisterActivity můžeme přidat nový uživatel, když je tlačítko pro registraci stisknuto.
+
+`package com.example.knowledgemanagement2
+
+import android.os.Bundle
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.knowledgemanagement2.databinding.ActivityRegisterBinding
+import kotlinx.coroutines.launch
+
+class RegisterActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityRegisterBinding
+    private lateinit var userDao: UserDao
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityRegisterBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        // Inicializace UserDao
+        val db = AppDatabase.getDatabase(applicationContext)
+        userDao = db.userDao()
+
+        binding.btnRegister.setOnClickListener {
+            val firstName = binding.etFirstName.text.toString()
+            val lastName = binding.etLastName.text.toString()
+            val username = binding.etUsername.text.toString()
+            val password = binding.etPassword.text.toString()
+            val email = binding.etEmail.text.toString()
+
+            // Kontrola, zda hesla odpovídají
+            if (password != binding.etConfirmPassword.text.toString()) {
+                Toast.makeText(this, "Hesla se neshodují", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // Vytvoření nového uživatele
+            val user = User(
+                firstName = firstName,
+                lastName = lastName,
+                username = username,
+                password = password,
+                email = email
+            )
+
+            // Uložení uživatele do databáze
+            lifecycleScope.launch {
+                userDao.insertUser(user)
+                Toast.makeText(this@RegisterActivity, "Uživatel zaregistrován", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+}
+`
+

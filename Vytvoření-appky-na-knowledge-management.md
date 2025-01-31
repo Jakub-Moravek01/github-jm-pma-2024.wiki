@@ -500,4 +500,5 @@ class RegisterActivity : AppCompatActivity() {
     }
 }
 `
-
+# Logika tlačítka a přihlášení do aplikace
+* Nyní už můžeme v MainActivity zařídit funkcionalitu přihlašovacího tlačítka a posílání dat do další aktivity, která již bude sloužit jako takový přehled vědomostí

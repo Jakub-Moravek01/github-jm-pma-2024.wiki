@@ -276,6 +276,7 @@ Vytvoříme novou Activity, kde budeme používat ViewBinding k přístupu k jed
 
 `package com.example.knowledgemanagement
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.Toast
@@ -284,13 +285,11 @@ import com.example.knowledgemanagement.databinding.ActivityRegisterBinding
 
 class RegisterActivity : AppCompatActivity() {
 
-    // Vytvoření objektu pro ViewBinding
     private lateinit var binding: ActivityRegisterBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Inicializace ViewBinding
         binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -302,23 +301,37 @@ class RegisterActivity : AppCompatActivity() {
 
         // Tlačítko pro registraci
         binding.btnRegister.setOnClickListener {
+            val firstName = binding.etFirstName.text.toString()
+            val lastName = binding.etLastName.text.toString()
+            val username = binding.etUsername.text.toString()
+            val email = binding.etEmail.text.toString()
             val password = binding.etPassword.text.toString()
             val confirmPassword = binding.etConfirmPassword.text.toString()
+            val area = binding.spinnerArea.selectedItem.toString()
+
+            // Kontrola, zda jsou všechna pole vyplněná
+            if (firstName.isEmpty() || lastName.isEmpty() || username.isEmpty() || 
+                email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+                Toast.makeText(this, "Vyplňte všechna pole", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
             // Kontrola, zda se hesla shodují
             if (password != confirmPassword) {
                 Toast.makeText(this, "Hesla se neshodují", Toast.LENGTH_SHORT).show()
-            } else {
-                // Pokračování s logikou registrace
-                val firstName = binding.etFirstName.text.toString()
-                val lastName = binding.etLastName.text.toString()
-                val username = binding.etUsername.text.toString()
-                val email = binding.etEmail.text.toString()
-                val area = binding.spinnerArea.selectedItem.toString()
-
-                // Zobrazíme potvrzení o registraci
-                Toast.makeText(this, "Registrace probíhá pro $firstName $lastName v oblasti $area", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
+
+            // TODO: Zde můžeš přidat logiku pro uložení uživatele do databáze
+
+            // Zobrazíme potvrzení o registraci
+            Toast.makeText(this, "Registrace úspěšná pro $firstName $lastName", Toast.LENGTH_SHORT).show()
+
+            // Přesměrování zpět na hlavní aktivitu
+            val intent = Intent(this, MainActivity::class.java)
+            startActivity(intent)
+            finish() // Zavře aktuální aktivitu, aby uživatel nemohl jít zpět
         }
     }
-}`
+}
+`

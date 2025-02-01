@@ -841,3 +841,152 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE area = :area")
     suspend fun getNotesByArea(area: String): List<Note>
 }`
+
+# RegisterActivity
+
+Tento kód definuje RegisterActivity, která umožňuje uživatelům zaregistrovat se do aplikace. Uživatelé vyplní formulář, který obsahuje jméno, příjmení, uživatelské jméno, email, heslo, potvrzení hesla a oblast, kterou si vyberou ze Spinneru. Po registraci je uživatel přesměrován na přihlašovací obrazovku (MainActivity).
+
+* Room databáze a UserDao se používají k uložení nového uživatele do databáze.
+* ArrayAdapter je použit pro zobrazení možností (oblastí A, B, C) v Spinneru.
+* Kontroly formuláře: Zkontroluje se, zda jsou pole vyplněná, zda se hesla shodují a zda uživatelské jméno již neexistuje v databázi.
+
+Kompletní kód:
+
+`package com.example.knowledgemanagement2
+
+import android.content.Intent
+import android.os.Bundle
+import android.widget.ArrayAdapter
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.knowledgemanagement2.databinding.ActivityRegisterBinding
+import kotlinx.coroutines.launch
+
+class RegisterActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityRegisterBinding
+    private lateinit var database: AppDatabase
+    private lateinit var userDao: UserDao
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // Inicializace bindingu
+        binding = ActivityRegisterBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        // Inicializace databáze a DAO
+        database = AppDatabase.getDatabase(this)
+        userDao = database.userDao()
+
+        // Nastavení Spinneru s oblastmi A, B, C
+        val areas = arrayOf("A", "B", "C")
+        val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, areas)
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        binding.spinnerArea.adapter = spinnerAdapter
+
+        // Listener na tlačítko Registrace
+        binding.btnRegister.setOnClickListener {
+            val firstName = binding.etFirstName.text.toString()
+            val lastName = binding.etLastName.text.toString()
+            val username = binding.etUsername.text.toString()
+            val email = binding.etEmail.text.toString()
+            val password = binding.etPassword.text.toString()
+            val confirmPassword = binding.etConfirmPassword.text.toString()
+            val area = binding.spinnerArea.selectedItem.toString()
+
+            // Kontrola, zda jsou pole vyplněná
+            if (firstName.isEmpty() || lastName.isEmpty() || username.isEmpty() ||
+                email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()
+            ) {
+                Toast.makeText(this, "Vyplňte všechna pole", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // Kontrola, zda hesla souhlasí
+            if (password != confirmPassword) {
+                Toast.makeText(this, "Hesla se neshodují", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // Uložení uživatele do Room databáze
+            lifecycleScope.launch {
+                val existingUser = userDao.getUserByUsername(username)
+                if (existingUser != null) {
+                    runOnUiThread {
+                        Toast.makeText(this@RegisterActivity, "Uživatelské jméno již existuje", Toast.LENGTH_SHORT).show()
+                    }
+                } else {
+                    val user = User(
+                        firstName = firstName,
+                        lastName = lastName,
+                        username = username,
+                        email = email,
+                        password = password,
+                        area = area
+                    )
+                    userDao.insertUser(user)
+
+                    runOnUiThread {
+                        Toast.makeText(this@RegisterActivity, "Registrace úspěšná", Toast.LENGTH_SHORT).show()
+                        // Přesměrování na přihlašovací obrazovku
+                        val intent = Intent(this@RegisterActivity, MainActivity::class.java)
+                        startActivity(intent)
+                        finish()
+                    }
+                }
+            }
+        }
+    }
+}`
+
+# Entita User
+
+Tento kód definuje User entitu pro databázi Room, která reprezentuje tabulku uživatelů (users). Tato třída obsahuje všechny potřebné informace o uživatelském účtu, včetně jména, příjmení, uživatelského jména, emailu, hesla a oblasti, ve které uživatel působí.
+
+* @Entity označuje třídu jako entitu, která bude uložena v databázi.
+* @PrimaryKey(autoGenerate = true) označuje, že id je primární klíč, který bude automaticky generován pro každého nového uživatele.
+* Další vlastnosti zahrnují osobní údaje a údaje pro přihlášení a autentifikaci uživatele.
+
+Kompletní kód:
+
+`package com.example.knowledgemanagement2
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "users")
+data class User(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val firstName: String,
+    val lastName: String,
+    val username: String,
+    val email: String,
+    val password: String,
+    val area: String
+)`
+
+# UserDao
+
+Tento kód definuje UserDao, což je Data Access Object (DAO) pro práci s tabulkou users v databázi Room. Dao poskytuje metody pro vložení nového uživatele a získání uživatele podle uživatelského jména.
+
+* @Insert označuje metodu pro vložení nového uživatele do databáze.
+* @Query obsahuje SQL dotaz pro získání uživatele podle jeho uživatelského jména.
+
+Kompletní kód:
+
+`package com.example.knowledgemanagement2
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+
+@Dao
+interface UserDao {
+    @Insert
+    suspend fun insertUser(user: User)
+
+    @Query("SELECT * FROM users WHERE username = :username LIMIT 1")
+    suspend fun getUserByUsername(username: String): User?
+}`

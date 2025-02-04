@@ -2,11 +2,11 @@
 
 Při zakládání aplikace zvolíme "Empty views Activity" a aplikaci pojmenujeme (v mém případě se aplikace bude jmenovat "MyApp016AdventniKalendar")
 
-**activity_main.xml**
+## activity_main.xml
 
 V layoutu si připravíme textové pole, do kterého vložíme název naší aplikace (tento název je napsaný námi a nebere se podle názvu aplikace, který jsme zvolili na začátku), dále vytvoříme 2 tlačítka, jedno bude sloužit k otevření adventního kalendáře a druhé bude sloužit k zavření aplikace, a jako poslední přidáme textové pole, které bude vypisovat aktuální datum. Tyto prvky vhodně umístíme do aplikace.
 
-Kompletní kód layoutu:
+**Kompletní kód layoutu:**
 
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
@@ -81,3 +81,13 @@ Kompletní kód layoutu:
 
 Poznámka: Barvy tlačítek mohou být libovolné, pokud však chcete využít mých barev, je nutné přidat do "res -> values -> colors.xml" tyto 2 řádky:
 `<color name="green">#8BC34A</color> <color name="red">#F44336</color>`
+
+## MainActivity.kt
+
+Nyní se vrhneme na tvorbu samotné MainActivity, která zobrazí aktuální datum a obsahuje naše dvě tlačítka:
+
+**Otevřít kalendář:** Spustí novou aktivitu nazvanou AdventniKalendar.
+
+**Ukončit aplikaci:** Zavře všechny aktivity a ukončí aplikaci.
+
+Použijeme View Binding pro jednodušší přístup k prvkům UI a SimpleDateFormat pro zobrazení aktuálního data.

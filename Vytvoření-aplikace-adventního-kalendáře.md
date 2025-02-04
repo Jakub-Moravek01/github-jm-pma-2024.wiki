@@ -91,3 +91,232 @@ Nyní se vrhneme na tvorbu samotné MainActivity, která zobrazí aktuální dat
 **Ukončit aplikaci:** Zavře všechny aktivity a ukončí aplikaci.
 
 Použijeme View Binding pro jednodušší přístup k prvkům UI a SimpleDateFormat pro zobrazení aktuálního data.
+
+**Kompletní kód:**
+
+`package com.example.myapp016adventnikalendar
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+import com.example.myapp016adventnikalendar.databinding.ActivityMainBinding
+import java.text.SimpleDateFormat
+import java.util.*
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // Inicializace bindingu
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        // Nastavení aktuálního data
+        val currentDate = SimpleDateFormat("d. MMMM yyyy", Locale.getDefault()).format(Date())
+        binding.tvCurrentDate.text = "Datum: $currentDate"
+
+        // Nastavení akcí na tlačítka
+        binding.btnOpenCalendar.setOnClickListener {
+            // Otevře AdventniKalendar aktivitu
+            val intent = Intent(this, AdventniKalendar::class.java)
+            startActivity(intent)
+        }
+
+        binding.btnExitApp.setOnClickListener {
+            finishAffinity() // Zavře všechny aktivity a skutečně ukončí aplikaci
+        }
+
+    }
+}`
+
+**Inicializace View Bindingu:** `binding = ActivityMainBinding.inflate(layoutInflater)`
+`setContentView(binding.root)`
+Zajišťuje propojení layoutu XML s kódem v Kotlinu.
+
+**Zobrazení aktuálního data:** `val currentDate = SimpleDateFormat("d. MMMM yyyy", Locale.getDefault()).format(Date())`
+`binding.tvCurrentDate.text = "Datum: $currentDate"`
+Používá SimpleDateFormat k vygenerování formátovaného data a nastaví ho do TextView.
+
+**Spuštění jiné aktivity:** `val intent = Intent(this, AdventniKalendar::class.java)`
+`startActivity(intent)`
+Po kliknutí na tlačítko se spustí nová aktivita AdventniKalendar.
+
+**Ukončení aplikace:** `finishAffinity()`
+Zavře všechny aktivity a ukončí aplikaci.
+
+## activity_adventni_kalendar.xml
+
+Tento layout vytváří grafickou strukturu pro adventní kalendář. Obsahuje GridLayout s 24 poli, které budou reprezentovat jednotlivé dny, a tlačítko pro návrat zpět na hlavní obrazovku aplikace.
+
+### Hlavní komponenty:
+* GridLayout: Obsahuje 24 buněk uspořádaných do 4 sloupců a 6 řádků.
+* Tlačítko Zpět: Slouží k návratu na hlavní obrazovku aplikace.
+
+**Kompletní kód:**
+
+`<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".AdventniKalendar">
+
+    <!-- GridLayout pro 24 dny -->
+    <android.widget.GridLayout
+        android:id="@+id/gridLayout"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:columnCount="4"
+        android:rowCount="6"
+        android:layout_margin="16dp"
+        android:orientation="horizontal"
+        android:stretchMode="columnWidth"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/btnBack"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+    </android.widget.GridLayout>
+
+    <!-- Tlačítko pro návrat na MainActivity -->
+    <Button
+        android:id="@+id/btnBack"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Zpět"
+        android:layout_marginBottom="32dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>`
+
+
+**GridLayout pro 24 dnů adventního kalendáře:**
+`<android.widget.GridLayout
+    android:id="@+id/gridLayout"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:columnCount="4"
+    android:rowCount="6"
+    android:layout_margin="16dp"
+    android:orientation="horizontal"
+    android:stretchMode="columnWidth"
+    app:layout_constraintTop_toTopOf="parent"
+    app:layout_constraintBottom_toTopOf="@+id/btnBack"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintEnd_toEndOf="parent" />`
+
+**Tlačítko pro návrat na hlavní obrazovku:**
+`<Button
+    android:id="@+id/btnBack"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Zpět"
+    android:layout_marginBottom="32dp"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintEnd_toEndOf="parent" />`
+
+## AdventniKalendar.kt
+
+* Tato aktivita AdventniKalendar generuje 24 tlačítek, která reprezentují jednotlivé dny v adventním kalendáři. Po kliknutí na tlačítko se zobrazí toast zpráva s informací o zvoleném dni.
+* Aplikace obsahuje také tlačítko zpět, které umožňuje návrat na hlavní obrazovku (MainActivity).
+
+
+**Kompletní kód:**
+`package com.example.myapp016adventnikalendar
+
+import android.content.Intent
+import android.os.Bundle
+import android.util.TypedValue
+import android.widget.Button
+import android.widget.GridLayout
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.example.myapp016adventnikalendar.databinding.ActivityAdventniKalendarBinding
+import com.example.myapp016adventnikalendar.databinding.ActivityMainBinding
+
+class AdventniKalendar : AppCompatActivity() {
+    private lateinit var binding: ActivityAdventniKalendarBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // Inicializace bindingu
+        binding = ActivityAdventniKalendarBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        // Generování 24 tlačítek pro jednotlivé dny
+        for (i in 1..24) {
+            val button = Button(this).apply {
+                text = i.toString()  // Text odpovídá dni v kalendáři
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+                setPadding(16, 16, 16, 16)
+            }
+
+            // Přidání tlačítka do GridLayoutu
+            val params = GridLayout.LayoutParams().apply {
+                width = 0  // Umožní roztáhnout na šířku sloupce
+                height = GridLayout.LayoutParams.WRAP_CONTENT
+                rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f) // Flexibilní řádky
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f) // Flexibilní sloupce
+            }
+            button.layoutParams = params
+
+            // Přidání tlačítka do GridLayout
+            binding.gridLayout.addView(button)
+
+            // Nastavení akcí pro tlačítka
+            button.setOnClickListener {
+                // Zobrazení toastu s číslem okénka
+                Toast.makeText(
+                    this,
+                    "Otevřel jsi okénko: $i",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        // Nastavení tlačítka pro návrat na MainActivity
+        binding.btnBack.setOnClickListener {
+            val intent = Intent(this, MainActivity::class.java)
+            startActivity(intent)
+            finish() // Zavře aktuální aktivitu
+        }
+    }
+}`
+
+**Generování 24 tlačítek:** `for (i in 1..24) {
+    val button = Button(this).apply {
+        text = i.toString()
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+        setPadding(16, 16, 16, 16)
+    }`
+* Dynamicky vytvoří tlačítka s čísly odpovídajícími dnům kalendáře.
+
+**Nastavení tlačítek v GridLayout:** `val params = GridLayout.LayoutParams().apply {
+    width = 0
+    height = GridLayout.LayoutParams.WRAP_CONTENT
+    rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+}`
+* Používá flexibilní rozložení s rovnoměrným roztažením tlačítek.
+
+**Interakce s tlačítky (zobrazení toast zprávy):** `button.setOnClickListener {
+    Toast.makeText(this, "Otevřel jsi okénko: $i", Toast.LENGTH_SHORT).show()
+}`
+* Po kliknutí na tlačítko zobrazí zprávu s číslem dne.
+
+**Tlačítko pro návrat na hlavní aktivitu:** `binding.btnBack.setOnClickListener {
+    val intent = Intent(this, MainActivity::class.java)
+    startActivity(intent)
+    finish()
+}`
+* Přepne uživatele zpět na hlavní obrazovku a zavře aktuální aktivitu.
+
+
